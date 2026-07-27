@@ -1,0 +1,12 @@
+[project]
+name = "ai-todo-backend"
+version = "1.0.0"
+description = "AI-Powered Todo — FastAPI backend (Phase 1 CRUD + Phase 2 RAG)"
+requires-python = ">=3.11"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
