@@ -137,8 +137,10 @@ class RagService:
         #    doesn't understand date arithmetic, so "overdue" won't match a
         #    todo with "Due: 2024-01-15" via semantic search alone.  We detect
         #    time/status-sensitive patterns and run direct SQL queries to
-        #    supplement the semantic results.
-        direct_hits = await self._gather_direct_hits(question.lower())
+#    supplement the semantic results.
+        # Note: re.IGNORECASE is used inside _gather_direct_hits, so no .lower() needed
+        direct_hits = await self._gather_direct_hits(question)
+
         if direct_hits:
             existing_ids = {c.todo.id for c in relevant}
             for hit in direct_hits:
@@ -222,4 +224,3 @@ class RagService:
                 lines.append(f"    tags: {', '.join(t.tags)}")
             lines.append("")
         lines.append(f"Question: {question}")
-        return "\n".join(lines)
