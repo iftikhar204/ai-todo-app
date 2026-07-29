@@ -39,7 +39,12 @@ _SYSTEM_PROMPT = (
     "Answer ONLY using the todos provided in the context below. "
     "If the context does not contain enough information to answer, say you don't have "
     "anything on that — do not invent tasks, dates, or details. "
-    "Be concise and refer to todos by their title."
+    "When the user asks about overdue, upcoming, done, in-progress, due today, "
+    "or any other list-style query, list ALL matching tasks from the context "
+    "with their due dates and statuses — do not omit any. "
+    "For specific questions about a particular task, be precise and include "
+    "relevant details like description, due date, priority, and tags. "
+    "Refer to todos by their title."
 )
 
 _NO_CONTEXT_ANSWER = (
