@@ -1,24 +1,60 @@
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import type { FormEvent } from "react";
 
 import { Badge } from "@/components/ui/Badge";
 import { useChat } from "@/hooks/useChat";
 
 const SUGGESTIONS = [
+  "List all my tasks",
+  "How many tasks do I have?",
   "What is overdue?",
-  "What's related to the client demo?",
-  "Summarize my high-priority tasks",
+  "What's due today?",
+  "What's due this week?",
+  "Show high priority tasks",
+  "What tasks are in progress?",
+  "What tasks are done?",
+  "What's not started yet?",
+  "Tasks with no due date",
+  "Summarize my tasks",
 ];
+
+/** Render newlines as <br> elements for multi-line LLM answers */
+function AnswerText({ text }: { text: string }) {
+  const lines = text.split("\n");
+  return (
+    <>
+      {lines.map((line, i) => (
+        <span key={i}>
+          {line}
+          {i < lines.length - 1 && <br />}
+        </span>
+      ))}
+    </>
+  );
+}
 
 export function ChatPanel() {
   const { turns, busy, ask } = useChat();
   const [question, setQuestion] = useState("");
+  const logRef = useRef<HTMLDivElement>(null);
+
+  // Auto-scroll chat log to bottom on new turns
+  useEffect(() => {
+    if (logRef.current) {
+      logRef.current.scrollTop = logRef.current.scrollHeight;
+    }
+  }, [turns]);
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
-    const q = question;
+    const q = question.trim();
+    if (!q) return;
     setQuestion("");
     await ask(q);
+  };
+
+  const handleSuggestion = async (s: string) => {
+    await ask(s);
   };
 
   return (
@@ -28,19 +64,18 @@ export function ChatPanel() {
         <span className="muted">RAG · grounded in your todos</span>
       </div>
 
-      <div className="chat-log">
+      <div className="chat-log" ref={logRef}>
         {turns.length === 0 && (
           <div className="chat-empty">
             <p className="muted">
-              Ask a natural-language question about your todos. Answers cite the
-              todos they were based on.
+              Ask a natural-language question about your todos. Answers are grounded in your real task data.
             </p>
             <div className="chat-suggestions">
               {SUGGESTIONS.map((s) => (
                 <button
                   key={s}
                   className="chip"
-                  onClick={() => ask(s)}
+                  onClick={() => handleSuggestion(s)}
                   disabled={busy}
                 >
                   {s}
@@ -66,10 +101,14 @@ export function ChatPanel() {
 
             {turn.response && (
               <div className="chat-bubble chat-bubble--assistant">
-                <p className="chat-answer">{turn.response.answer}</p>
+                <p className="chat-answer">
+                  <AnswerText text={turn.response.answer} />
+                </p>
                 {turn.response.sources.length > 0 && (
                   <div className="chat-sources">
-                    <span className="chat-sources-label">Sources</span>
+                    <span className="chat-sources-label">
+                      Sources ({turn.response.sources.length})
+                    </span>
                     {turn.response.sources.map((src) => (
                       <Badge
                         key={src.todo_id}
@@ -94,6 +133,7 @@ export function ChatPanel() {
           value={question}
           onChange={(e) => setQuestion(e.target.value)}
           disabled={busy}
+          autoFocus
         />
         <button
           className="btn btn--primary"

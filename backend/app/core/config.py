@@ -48,7 +48,7 @@ class Settings(BaseSettings):
     embedding_dim: int = Field(default=384)
 
     # --- RAG tuning ---
-    rag_top_k: int = Field(default=5)
+    rag_top_k: int = Field(default=20)
     rag_relevance_threshold: float = Field(default=0.25)
     agent_max_iterations: int = Field(default=8)  # reserved for Phase 3
 
