@@ -23,3 +23,4 @@
 - [x] 2. Update `TodoService._sync_embedding()` to pass `due_date` and `status`
 - [x] 3. Update re-embed trigger in `update_todo()` to include `due_date` and `status`
 - [x] 4. **Hybrid RAG**: Add direct SQL fallback queries in `RagService` for time/status patterns (overdue, done, in_progress, due today, upcoming)
+- [x] 5. **Fix 502 Bad Gateway bug**: `_build_prompt` was missing `return` statement → prompt was `None` → Groq API rejected user content as non-nullable

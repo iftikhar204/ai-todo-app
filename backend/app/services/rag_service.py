@@ -224,3 +224,4 @@ class RagService:
                 lines.append(f"    tags: {', '.join(t.tags)}")
             lines.append("")
         lines.append(f"Question: {question}")
+        return "\n".join(lines)
