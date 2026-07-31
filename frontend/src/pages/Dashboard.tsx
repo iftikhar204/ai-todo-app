@@ -23,14 +23,19 @@ export function Dashboard() {
 
   const patchQuery = (patch: Partial<TodoQuery>) => setQuery((q) => ({ ...q, ...patch }));
   const handleEdit = async (id: string, payload: TodoUpdate) => {
-    try { await edit(id, payload); showToast("Task updated successfully", "success"); }
-    catch { showToast("Failed to update task", "error"); }
+    try {
+      await edit(id, payload);
+      showToast("Task updated successfully", "success");
+    } catch (error) {
+      showToast(error instanceof Error ? error.message : "Failed to update task", "error");
+      throw error;
+    }
   };
   const handleDeleteConfirm = async () => {
     if (!deleteTarget) return;
     setDeleting(true);
     try { await remove(deleteTarget); showToast("Task deleted successfully", "success"); }
-    catch { showToast("Failed to delete task", "error"); }
+    catch (error) { showToast(error instanceof Error ? error.message : "Failed to delete task", "error"); }
     finally { setDeleting(false); setDeleteTarget(null); }
   };
 

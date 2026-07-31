@@ -154,6 +154,8 @@ export function ChatPanel() {
           value={question}
           onChange={(e) => setQuestion(e.target.value)}
           disabled={busy}
+          maxLength={1000}
+          required
           autoFocus
         />
 

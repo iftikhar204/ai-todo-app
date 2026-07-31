@@ -48,22 +48,41 @@ export async function request<T>(
 ): Promise<T> {
   const { method = "GET", body, signal, query } = options;
 
-  const res = await fetch(buildUrl(path, query), {
-    method,
-    headers: body ? { "Content-Type": "application/json" } : undefined,
-    body: body ? JSON.stringify(body) : undefined,
-    signal,
-  });
+  let res: Response;
+  try {
+    res = await fetch(buildUrl(path, query), {
+      method,
+      headers: body ? { "Content-Type": "application/json" } : undefined,
+      body: body ? JSON.stringify(body) : undefined,
+      signal,
+    });
+  } catch (error) {
+    if (error instanceof DOMException && error.name === "AbortError") {
+      throw error;
+    }
+    throw new ApiError(0, "network_error", "Unable to reach the server. Please try again.");
+  }
 
   if (res.status === 204) {
     return undefined as T;
   }
 
   const text = await res.text();
-  const data = text ? JSON.parse(text) : undefined;
+  let data: unknown;
+  try {
+    data = text ? JSON.parse(text) : undefined;
+  } catch {
+    if (!res.ok) {
+      throw new ApiError(res.status, "invalid_error_response", res.statusText || "Request failed");
+    }
+    throw new ApiError(res.status, "invalid_response", "The server returned an invalid response.");
+  }
 
   if (!res.ok) {
-    const err = data?.error;
+    const err =
+      data && typeof data === "object" && "error" in data
+        ? (data as { error?: { code?: string; message?: string } }).error
+        : undefined;
     throw new ApiError(
       res.status,
       err?.code ?? "http_error",

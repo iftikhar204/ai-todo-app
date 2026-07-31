@@ -16,7 +16,7 @@ export interface Todo {
 export interface TodoCreate {
   title: string;
   description?: string | null;
-  due_date?: string | null;
+  due_date: string;
   status?: TodoStatus;
   priority?: TodoPriority;
   tags?: string[];

@@ -9,6 +9,7 @@ unexpected error is a logged 500 (never a raw stack trace to the client).
 from __future__ import annotations
 
 from fastapi import FastAPI, Request, status
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
 from app.core.logging import get_logger
@@ -71,6 +72,22 @@ def _error_body(code: str, message: str) -> dict:
 
 
 def register_exception_handlers(app: FastAPI) -> None:
+    @app.exception_handler(RequestValidationError)
+    async def _handle_request_validation(
+        _: Request, exc: RequestValidationError
+    ) -> JSONResponse:
+        errors = exc.errors()
+        first_error = errors[0] if errors else {}
+        location = first_error.get("loc", [])
+        field = location[-1] if location else None
+        message = first_error.get("msg", "Invalid request data.")
+        if field:
+            message = f"{field}: {message}"
+        return JSONResponse(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            content=_error_body("validation_error", message),
+        )
+
     @app.exception_handler(AppError)
     async def _handle_app_error(_: Request, exc: AppError) -> JSONResponse:
         return JSONResponse(

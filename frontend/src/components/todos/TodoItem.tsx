@@ -14,15 +14,17 @@ interface TodoItemProps {
 export function TodoItem({ todo, onEdit, onDelete }: TodoItemProps) {
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState<TodoUpdate>({});
+  const [error, setError] = useState<string | null>(null);
 
   const done = todo.status === "done";
   const overdue = isOverdue(todo.due_date, done);
 
   const startEdit = () => {
+    setError(null);
     setDraft({
       title: todo.title,
       description: todo.description,
-      due_date: todo.due_date,
+      due_date: todo.due_date ?? "",
       status: todo.status,
       priority: todo.priority,
       tags: todo.tags,
@@ -31,8 +33,23 @@ export function TodoItem({ todo, onEdit, onDelete }: TodoItemProps) {
   };
 
   const save = async () => {
-    await onEdit(todo.id, draft);
-    setEditing(false);
+    if (!draft.title?.trim()) {
+      setError("Title is required.");
+      return;
+    }
+    if (!draft.due_date) {
+      setError("A due date is required.");
+      return;
+    }
+    try {
+      await onEdit(todo.id, {
+        ...draft,
+        title: draft.title.trim(),
+      });
+      setEditing(false);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to update task.");
+    }
   };
 
   const toggleDone = () =>
@@ -51,6 +68,7 @@ export function TodoItem({ todo, onEdit, onDelete }: TodoItemProps) {
         />
         <textarea
           rows={2}
+          maxLength={5000}
           placeholder="Description"
           value={draft.description ?? ""}
           onChange={(e) =>
@@ -62,6 +80,7 @@ export function TodoItem({ todo, onEdit, onDelete }: TodoItemProps) {
             type="date"
             value={draft.due_date ?? ""}
             onChange={(e) => setDraft({ ...draft, due_date: e.target.value })}
+            required
           />
           <select
             value={draft.priority}
@@ -89,13 +108,14 @@ export function TodoItem({ todo, onEdit, onDelete }: TodoItemProps) {
           </select>
         </div>
         <div className="todo-actions">
-          <button className="btn btn--primary" onClick={save}>
+          <button type="button" className="btn btn--primary" onClick={save}>
             Save
           </button>
-          <button className="btn" onClick={() => setEditing(false)}>
+          <button type="button" className="btn" onClick={() => setEditing(false)}>
             Cancel
           </button>
         </div>
+        {error && <p className="form-error">{error}</p>}
       </li>
     );
   }

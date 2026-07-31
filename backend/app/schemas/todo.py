@@ -21,6 +21,7 @@ from pydantic import (
     ConfigDict,
     Field,
     field_validator,
+    model_validator,
 )
 
 from app.models.enums import TodoPriority, TodoStatus
@@ -37,6 +38,16 @@ TitleStr = Annotated[
         min_length=1,
         max_length=200,
     ),
+]
+
+DescriptionStr = Annotated[
+    str,
+    Field(max_length=5_000),
+]
+
+TagStr = Annotated[
+    str,
+    Field(max_length=50),
 ]
 
 
@@ -76,7 +87,7 @@ class TodoBase(BaseModel):
 
     title: TitleStr
 
-    description: str | None = None
+    description: DescriptionStr | None = None
 
     due_date: date | None = None
 
@@ -84,9 +95,7 @@ class TodoBase(BaseModel):
 
     priority: TodoPriority = TodoPriority.medium
 
-    tags: list[str] = Field(
-        default_factory=list
-    )
+    tags: list[TagStr] = Field(default_factory=list, max_length=20)
 
 
     model_config = ConfigDict(
@@ -132,7 +141,7 @@ class TodoCreate(TodoBase):
     POST /todos payload.
     """
 
-    pass
+    due_date: date
 
 
 
@@ -151,7 +160,7 @@ class TodoUpdate(BaseModel):
 
     title: TitleStr | None = None
 
-    description: str | None = None
+    description: DescriptionStr | None = None
 
     due_date: date | None = None
 
@@ -159,7 +168,7 @@ class TodoUpdate(BaseModel):
 
     priority: TodoPriority | None = None
 
-    tags: list[str] | None = None
+    tags: list[TagStr] | None = Field(default=None, max_length=20)
 
 
 
@@ -177,7 +186,7 @@ class TodoUpdate(BaseModel):
     ) -> str | None:
 
         if value is None:
-            return None
+            raise ValueError("title must not be null")
 
 
         value = value.strip()
@@ -201,9 +210,25 @@ class TodoUpdate(BaseModel):
     ) -> list[str] | None:
 
         if value is None:
-            return None
+            raise ValueError("tags must not be null; use an empty list to remove tags")
 
         return normalize_tags(value)
+
+    @field_validator("due_date")
+    @classmethod
+    def validate_due_date(
+        cls,
+        value: date | None,
+    ) -> date | None:
+        if value is None:
+            raise ValueError("due_date must not be null")
+        return value
+
+    @model_validator(mode="after")
+    def require_at_least_one_field(self) -> "TodoUpdate":
+        if not self.model_fields_set:
+            raise ValueError("at least one field must be provided")
+        return self
 
 
 

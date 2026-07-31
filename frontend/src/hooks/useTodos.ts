@@ -83,6 +83,7 @@ export function useTodos(query: TodoQuery): UseTodosResult {
       } catch (e) {
         setError(e instanceof Error ? e.message : "Update failed");
         await reload();
+        throw e;
       }
     },
     [reload],
@@ -98,6 +99,8 @@ export function useTodos(query: TodoQuery): UseTodosResult {
       } catch (e) {
         setError(e instanceof Error ? e.message : "Delete failed");
         setTodos(snapshot);
+        setTotal((n) => n + 1);
+        throw e;
       }
     },
     [todos],

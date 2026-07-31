@@ -15,7 +15,7 @@ interface TodoFormProps {
 const EMPTY: TodoCreate = {
   title: "",
   description: "",
-  due_date: null,
+  due_date: "",
   status: "todo",
   priority: "medium",
   tags: [],
@@ -33,6 +33,10 @@ export function TodoForm({ onSubmit }: TodoFormProps) {
       setError("Title is required.");
       return;
     }
+    if (!form.due_date) {
+      setError("A due date is required.");
+      return;
+    }
     setSubmitting(true);
     setError(null);
     try {
@@ -40,7 +44,7 @@ export function TodoForm({ onSubmit }: TodoFormProps) {
         ...form,
         title: form.title.trim(),
         description: form.description?.trim() || null,
-        due_date: form.due_date || null,
+        due_date: form.due_date,
         tags: tagsText
           .split(",")
           .map((t) => t.trim())
@@ -80,6 +84,7 @@ export function TodoForm({ onSubmit }: TodoFormProps) {
         <textarea
           id="description"
           rows={2}
+          maxLength={5000}
           placeholder="Optional details"
           value={form.description ?? ""}
           onChange={(e) => setForm({ ...form, description: e.target.value })}
@@ -88,12 +93,14 @@ export function TodoForm({ onSubmit }: TodoFormProps) {
 
       <div className="field-row">
         <div className="field">
-          <label htmlFor="due">Due date</label>
+          <label htmlFor="due">Due date <span aria-hidden="true">*</span></label>
           <input
             id="due"
             type="date"
-            value={form.due_date ?? ""}
+            value={form.due_date}
             onChange={(e) => setForm({ ...form, due_date: e.target.value })}
+            required
+            aria-invalid={Boolean(error && !form.due_date)}
           />
         </div>
 
@@ -138,6 +145,7 @@ export function TodoForm({ onSubmit }: TodoFormProps) {
           id="tags"
           type="text"
           placeholder="work, urgent"
+          maxLength={1019}
           value={tagsText}
           onChange={(e) => setTagsText(e.target.value)}
         />
