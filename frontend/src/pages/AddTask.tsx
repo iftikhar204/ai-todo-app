@@ -1,5 +1,5 @@
+import { ArrowLeft } from "lucide-react";
 import { useNavigate } from "react-router-dom";
-
 import { TodoForm } from "@/components/todos/TodoForm";
 import { useToast } from "@/context/ToastContext";
 import { useTodos } from "@/hooks/useTodos";
@@ -9,27 +9,6 @@ export function AddTask() {
   const navigate = useNavigate();
   const { add } = useTodos({});
   const { showToast } = useToast();
-
-  const handleSubmit = async (payload: TodoCreate) => {
-    try {
-      await add(payload);
-      showToast("Task created successfully!", "success");
-      navigate("/");
-    } catch {
-      showToast("Failed to create task", "error");
-    }
-  };
-
-  return (
-    <div className="page-add-task">
-      <div className="page-header">
-        <button className="btn btn--ghost" onClick={() => navigate("/")}>
-          ← Back to Dashboard
-        </button>
-        <h1>Create New Task</h1>
-      </div>
-      <TodoForm onSubmit={handleSubmit} />
-    </div>
-  );
+  const handleSubmit = async (payload: TodoCreate) => { try { await add(payload); showToast("Task created successfully!", "success"); navigate("/"); } catch { showToast("Failed to create task", "error"); } };
+  return <div className="page-add-task"><div className="page-header"><button className="btn btn--ghost" onClick={() => navigate("/")}><ArrowLeft size={16} /> Back to overview</button><div><p className="eyebrow">NEW TASK</p><h1>What needs your attention?</h1></div></div><TodoForm onSubmit={handleSubmit} /></div>;
 }
-

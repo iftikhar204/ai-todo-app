@@ -57,7 +57,10 @@ export function TodoForm({ onSubmit }: TodoFormProps) {
 
   return (
     <form className="todo-form card" onSubmit={handleSubmit}>
-      <h2>New todo</h2>
+      <div className="form-heading">
+        <h2>Task details</h2>
+        <p className="muted">Add the essentials now. You can always refine them later.</p>
+      </div>
 
       <div className="field">
         <label htmlFor="title">Title</label>

@@ -1,3 +1,4 @@
+import { LayoutDashboard, MessageCircle, Plus } from "lucide-react";
 import { NavLink, Route, Routes } from "react-router-dom";
 
 import { ToastContainer } from "@/components/ui/Toast";
@@ -11,38 +12,23 @@ export default function App() {
       <header className="app-header">
         <div className="header-content">
           <div className="header-brand">
-            <NavLink to="/" style={{ textDecoration: "none" }}>
-              <h1>AI-Powered Todo</h1>
+            <NavLink to="/" className="brand-link">
+              <span className="brand-mark">C</span>
+              <div>
+                <h1>Clarity</h1>
+                <p className="muted">A focused workspace for your tasks</p>
+              </div>
             </NavLink>
-            <p className="muted">
-              Smart task management with AI chat
-            </p>
           </div>
-          <nav className="header-nav">
-            <NavLink
-              to="/"
-              end
-              className={({ isActive }) =>
-                `btn ${isActive ? "btn--primary" : "btn--ghost"}`
-              }
-            >
-              Dashboard
+          <nav className="header-nav" aria-label="Primary navigation">
+            <NavLink to="/" end className={({ isActive }) => `btn ${isActive ? "btn--primary" : "btn--ghost"}`}>
+              <LayoutDashboard size={16} /> Overview
             </NavLink>
-            <NavLink
-              to="/add"
-              className={({ isActive }) =>
-                `btn ${isActive ? "btn--primary" : "btn--ghost"}`
-              }
-            >
-              + New Task
+            <NavLink to="/add" className={({ isActive }) => `btn ${isActive ? "btn--primary" : "btn--ghost"}`}>
+              <Plus size={16} /> New task
             </NavLink>
-            <NavLink
-              to="/chat"
-              className={({ isActive }) =>
-                `btn ${isActive ? "btn--primary" : "btn--ghost"}`
-              }
-            >
-              💬 Chat
+            <NavLink to="/chat" className={({ isActive }) => `btn ${isActive ? "btn--primary" : "btn--ghost"}`}>
+              <MessageCircle size={16} /> Ask AI
             </NavLink>
           </nav>
         </div>
@@ -56,12 +42,8 @@ export default function App() {
         </Routes>
       </main>
 
-      <footer className="app-footer muted">
-        FastAPI · PostgreSQL + pgvector · React + TypeScript
-      </footer>
-
+      <footer className="app-footer muted">Your task workspace, thoughtfully organized.</footer>
       <ToastContainer />
     </div>
   );
 }
-
