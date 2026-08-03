@@ -50,7 +50,9 @@ class Settings(BaseSettings):
     # --- RAG tuning ---
     rag_top_k: int = Field(default=20)
     rag_relevance_threshold: float = Field(default=0.25)
-    agent_max_iterations: int = Field(default=8)  # reserved for Phase 3
+    # --- Agent guardrails (Phase 3) ---
+    agent_max_iterations: int = Field(default=8, ge=1, le=20)
+    agent_output_dir: str = Field(default="generated")
 
     @property
     def cors_origin_list(self) -> list[str]:

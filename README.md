@@ -4,6 +4,7 @@ A staged, production-minded implementation of the **AI-Powered Todo** intern bui
 
 - **Phase 1 — Plain Todo App:** a clean, layered CRUD application (REST API + React UI + PostgreSQL).
 - **Phase 2 — RAG Over Your Todos:** "chat with your tasks" powered by embeddings + pgvector similarity search, with grounded answers that cite their source todos.
+- **Phase 3 — Agents That Build Your Day:** a guarded tool-calling agent that can manage todos and generate Markdown plans, standups, and summaries.
 
 The stack: **FastAPI** (Python) · **PostgreSQL + pgvector** · **React + TypeScript (Vite)** · **Docker Compose**.
 
@@ -46,7 +47,7 @@ The backend keeps **three layers cleanly separated**:
 2. **Service layer** (`app/services`) — business rules, orchestration, RAG loop, embedding sync. No HTTP, no raw SQL details leaking out.
 3. **Repository layer** (`app/repositories`) — all database access. No HTTP, no business rules.
 
-Phase 2 layers onto this without disturbing Phase 1: embeddings are kept in sync by the `TodoService` calling the `EmbeddingService` on every write, and the `RagService` composes retrieval + generation.
+Phase 2 layers onto this without disturbing Phase 1: embeddings are kept in sync by the `TodoService` calling the `EmbeddingService` on every write, and the `RagService` composes retrieval + generation. Phase 3 uses the same `TodoService` through a narrow tool layer, so agent writes receive the same validation and embedding sync as normal API writes.
 
 ---
 
@@ -146,6 +147,56 @@ POST /api/v1/ai/generate
 
 A plain prompt-in / text-out endpoint powered by Groq/Llama (no retrieval). Errors map cleanly: `503` if `GROQ_API_KEY` is unset/invalid, `429` on rate limits, `504` on timeout, `502` for other upstream failures.
 
+### Phase 3 — Todo agent
+
+```
+POST /api/v1/agents/run
+  body: { "goal": "Plan my Tuesday and save it as tuesday-plan.md", "confirm_destructive": false }
+  returns: { "answer": "...", "actions": [...], "files": [...], "confirmation_required": false }
+```
+
+Use the React **Plan day** page to run the agent. Its available tools are `list_todos`, `create_todo`, `update_todo`, `mark_done`, `write_file`, and `delete_todo`. Generated Markdown can be downloaded from `GET /api/v1/agents/files/{filename}`.
+
+#### Agent architecture
+
+```
+React user goal
+       │
+       ▼
+FastAPI agent controller
+       │
+       ├── Groq / Llama decides the next tool
+       ▼
+Validated tool executor
+       ├── TodoService → PostgreSQL
+       └── write_file → generated Markdown
+       │
+       ▼
+Tool result returns to the model, which either continues or gives its final answer
+```
+
+This is different from the Phase 2 chat endpoint: chat retrieves information and generates text; the Phase 3 agent may decide to call a validated backend function that changes todos or creates a file. The tool order is selected by the model—not hard-coded for a specific phrase such as “plan my day”.
+
+| Tool | Purpose | Risk | Protection |
+|------|---------|------|------------|
+| `list_todos` | Read current tasks (optionally filtered) | Safe | Typed filters |
+| `create_todo` | Add a task | Low | Same server validation as the normal todo API |
+| `update_todo` / `mark_done` | Modify an existing task | Low | UUID and field validation |
+| `write_file` | Create a Markdown plan, standup, or summary | Medium | `.md` filename and generated-folder boundary |
+| `delete_todo` | Permanently remove a task | Destructive | Explicit confirmation required |
+
+#### Phase 3 implementation guide
+
+1. Set `GROQ_API_KEY` in `.env`, then start the app. Tool calling uses the same Groq configuration as chat.
+2. Create current tasks with due dates, priorities, and descriptions so the agent has useful planning context.
+3. Open **Plan day** and try `Plan my Tuesday and save it as tuesday-plan.md`. It should read your todos before writing the file.
+4. Try a multi-step goal: `Create a high-priority task called Prepare demo due 2026-08-04, then write my standup note as standup.md`. The activity list shows every tool call.
+5. Ask to delete a task without enabling confirmation. The agent stops with `confirmation_required: true`; enable the checkbox and resubmit only after reviewing the request.
+
+The backend—not the model—enforces safety: tool inputs are validated, deletion requires `confirm_destructive`, the loop is capped by `AGENT_MAX_ITERATIONS` (default `8`), and writes are limited to simple `.md` names within `AGENT_OUTPUT_DIR` (default `generated`). Failed tools are returned to the model and logged in `actions`.
+
+For example, for “Plan my Tuesday and prepare a standup”, the normal sequence is: the model calls `list_todos`, receives real titles, statuses, priorities, and due dates, then calls `write_file` using that context. The controller disallows a file write before a successful todo listing from a previous model turn, preventing an ungrounded plan from being saved.
+
 ---
 
 ## The RAG loop (Phase 2)
@@ -176,6 +227,8 @@ See [`.env.example`](.env.example). Key variables:
 | `EMBEDDING_DIM` | `384` | Vector dimension (must match the model) |
 | `RAG_TOP_K` | `5` | Todos retrieved per query |
 | `RAG_RELEVANCE_THRESHOLD` | `0.25` | Min cosine similarity to include a source |
+| `AGENT_MAX_ITERATIONS` | `8` | Max model/tool turns per agent request (1–20) |
+| `AGENT_OUTPUT_DIR` | `generated` | Safe local folder for generated Markdown files |
 
 > Changing `EMBEDDING_MODEL` to one with a different dimension requires updating `EMBEDDING_DIM` to match and recreating the `todo_embeddings` table (the vector column is fixed-width).
 
@@ -198,3 +251,11 @@ See [`.env.example`](.env.example). Key variables:
 - [x] Prompt constrains the model (Groq/Llama) to retrieved context (hallucination control)
 - [x] Relevance threshold → "I don't have anything on that"
 - [x] Generic `POST /ai/generate` (Groq) with rate-limit / timeout / upstream error handling
+
+**Phase 3**
+- [x] Tool-calling agent chains todo and file actions without hard-coded order
+- [x] Typed tool validation rejects malformed arguments safely
+- [x] Max iteration cap stops loops cleanly
+- [x] Todo deletion requires explicit confirmation
+- [x] Failed tools appear in the agent activity log
+- [x] Generated Markdown has a safe download endpoint

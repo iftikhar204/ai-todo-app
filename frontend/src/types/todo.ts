@@ -61,6 +61,26 @@ export interface ChatResponse {
   sources: ChatSource[];
 }
 
+export interface AgentAction {
+  tool: string;
+  arguments: Record<string, unknown>;
+  status: "completed" | "failed";
+  result: string;
+}
+
+export interface AgentFile {
+  name: string;
+  url: string;
+}
+
+export interface AgentResponse {
+  answer: string;
+  actions: AgentAction[];
+  files: AgentFile[];
+  confirmation_required: boolean;
+  stopped_reason: string | null;
+}
+
 export const STATUS_LABELS: Record<TodoStatus, string> = {
   todo: "To do",
   in_progress: "In progress",

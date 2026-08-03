@@ -186,6 +186,29 @@ h2 {
   opacity: 0.5;
   cursor: default;
 }
+
+.agent-page { display: grid; gap: 18px; }
+.agent-card, .agent-result { padding: 22px; }
+.field-label { display: block; margin-bottom: 8px; font-weight: 700; }
+.agent-card textarea { width: 100%; resize: vertical; }
+.agent-controls { display: flex; justify-content: space-between; align-items: center; gap: 14px; margin-top: 12px; }
+.agent-confirm { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: .86rem; }
+.agent-examples { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.agent-examples .btn { text-align: left; font-size: .78rem; }
+.agent-answer, .agent-warning, .agent-section h2 { display: flex; align-items: center; gap: 9px; }
+.agent-answer { font-size: 1rem; }
+.agent-warning { margin-top: 16px; padding: 10px 12px; border-radius: 10px; color: #ffd991; background: rgba(245, 187, 98, .12); }
+.agent-section { margin-top: 20px; }
+.agent-section h2 { font-size: .95rem; margin-bottom: 10px; }
+.agent-actions { display: grid; gap: 8px; padding: 0; list-style: none; }
+.agent-actions li { display: grid; grid-template-columns: max-content max-content 1fr; gap: 8px; align-items: center; padding: 9px 11px; border: 1px solid var(--line); border-radius: 10px; }
+.agent-actions p { color: var(--muted); font-size: .84rem; }
+.agent-status { font-size: .72rem; padding: 2px 6px; border-radius: 99px; }
+.agent-status--completed { color: var(--success); background: rgba(87,211,162,.12); }
+.agent-status--failed { color: var(--danger); background: rgba(251,127,142,.12); }
+.agent-file { display: inline-flex; padding: 8px 10px; border-radius: 9px; color: var(--primary); background: rgba(119,153,255,.1); }
+.agent-result--error { color: var(--danger); }
+@media (max-width: 640px) { .agent-controls { align-items: flex-start; flex-direction: column; } .agent-actions li { grid-template-columns: max-content 1fr; } .agent-actions p { grid-column: 1 / -1; } }
 .btn--primary {
   background: linear-gradient(135deg, #7e9fff, #5e73e6);
   color: #fff;

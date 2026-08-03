@@ -13,6 +13,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.database import get_session
 from app.services.ai_service import AiService
+from app.services.agent_service import AgentService
 from app.services.rag_service import RagService
 from app.services.todo_service import TodoService
 
@@ -31,6 +32,11 @@ def get_ai_service() -> AiService:
     return AiService()
 
 
+def get_agent_service(session: SessionDep) -> AgentService:
+    return AgentService(session)
+
+
 TodoServiceDep = Annotated[TodoService, Depends(get_todo_service)]
 RagServiceDep = Annotated[RagService, Depends(get_rag_service)]
 AiServiceDep = Annotated[AiService, Depends(get_ai_service)]
+AgentServiceDep = Annotated[AgentService, Depends(get_agent_service)]

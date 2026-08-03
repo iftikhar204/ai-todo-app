@@ -1,8 +1,9 @@
-import { LayoutDashboard, MessageCircle, Plus } from "lucide-react";
+import { Bot, LayoutDashboard, MessageCircle, Plus } from "lucide-react";
 import { NavLink, Route, Routes } from "react-router-dom";
 
 import { ToastContainer } from "@/components/ui/Toast";
 import { AddTask } from "@/pages/AddTask";
+import { Agent } from "@/pages/Agent";
 import { Chat } from "@/pages/Chat";
 import { Dashboard } from "@/pages/Dashboard";
 
@@ -30,6 +31,9 @@ export default function App() {
             <NavLink to="/chat" className={({ isActive }) => `btn ${isActive ? "btn--primary" : "btn--ghost"}`}>
               <MessageCircle size={16} /> Ask AI
             </NavLink>
+            <NavLink to="/agent" className={({ isActive }) => `btn ${isActive ? "btn--primary" : "btn--ghost"}`}>
+              <Bot size={16} /> Ai Agent
+            </NavLink>
           </nav>
         </div>
       </header>
@@ -39,6 +43,7 @@ export default function App() {
           <Route path="/" element={<Dashboard />} />
           <Route path="/add" element={<AddTask />} />
           <Route path="/chat" element={<Chat />} />
+          <Route path="/agent" element={<Agent />} />
         </Routes>
       </main>
 

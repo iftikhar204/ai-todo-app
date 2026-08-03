@@ -55,7 +55,7 @@ def create_app() -> FastAPI:
         version=__version__,
         description=(
             "AI-Powered Todo API. Phase 1: layered todo CRUD. "
-            "Phase 2: RAG 'chat with your tasks'."
+            "Phase 2: RAG 'chat with your tasks'. Phase 3: guarded todo agent."
         ),
         lifespan=lifespan,
     )
